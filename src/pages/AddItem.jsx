@@ -1,9 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eraser, Undo2 } from 'lucide-react';
+import { Eraser, Undo2, Crop } from 'lucide-react';
+import { ReactCrop } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
 import { useCloset } from '@/state/ClosetContext.jsx';
 import { resizeImage } from '@/images/resize.js';
 import { cutOut } from '@/images/removeBackground.js';
+import { cropImage } from '@/images/crop.js';
 import { suggest } from '@/images/suggest.js';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -21,7 +24,11 @@ export default function AddItem() {
   const [message, setMessage] = useState('');
   const [guessing, setGuessing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const edited = useRef(false);
+  const [cropping, setCropping] = useState(false);
+  const [crop, setCrop] = useState();
+  const [done, setDone] = useState();
+  const edited = useRef(false); // true once the person has chosen a category themselves
+  const shown = useRef(null);
   const image = versions.at(-1);
 
   const run = async (task, note) => {
@@ -33,12 +40,13 @@ export default function AddItem() {
   const load = file => run(async () => {
     const img = await resizeImage(file);
     setVersions([img]);
-    edited.current = false;
+    setCropping(false);
     setName('');
+    edited.current = false;
     setGuessing(true);
-    // Runs in the background; it never overwrites what the person has already typed.
+    // Guesses the category in the background; it never overrides a choice the person made.
     suggest(img)
-      .then(s => { if (!edited.current) { setName(s.name); setCategory(s.category); } })
+      .then(s => { if (!edited.current) setCategory(s.category); })
       .catch(() => {})
       .finally(() => setGuessing(false));
   }, 'Reading photo…');
@@ -69,20 +77,42 @@ export default function AddItem() {
           <Input id="photo" type="file" accept="image/*" disabled={busy}
             onChange={e => e.target.files[0] && load(e.target.files[0])} />
         </div>
-        {image && <img src={image} alt="Preview" className="h-64 w-full rounded-md bg-stage object-contain" />}
+
+        {image && (cropping
+          ? <ReactCrop crop={crop} onChange={c => setCrop(c)} onComplete={c => setDone(c)}>
+              <img ref={shown} src={image} alt="Drag to choose the part to keep" className="max-h-96 bg-stage" />
+            </ReactCrop>
+          : <img src={image} alt="Preview" className="h-64 w-full rounded-md bg-stage object-contain" />)}
+
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" disabled={!image || busy}
+            onClick={() => { setCrop(undefined); setDone(undefined); setCropping(!cropping); }}>
+            <Crop className="h-4 w-4" />{cropping ? 'Cancel crop' : 'Crop'}
+          </Button>
+          {cropping && (
+            <Button disabled={!done?.width || busy}
+              onClick={() => run(async () => {
+                const out = await cropImage(image, done, shown.current);
+                setVersions(v => [...v, out]);
+                setCropping(false);
+              }, 'Cropping…')}>
+              Apply crop
+            </Button>
+          )}
+          <Button variant="secondary" disabled={!image || busy || cropping}
             onClick={() => run(async () => { const out = await cutOut(image); setVersions(v => [...v, out]); }, 'Removing background. The first time takes longer…')}>
             <Eraser className="h-4 w-4" />Remove background
           </Button>
-          <Button variant="secondary" disabled={versions.length < 2 || busy} onClick={() => setVersions(v => v.slice(0, -1))}>
-            <Undo2 className="h-4 w-4" />Restore background
+          <Button variant="secondary" disabled={versions.length < 2 || busy || cropping} onClick={() => setVersions(v => v.slice(0, -1))}>
+            <Undo2 className="h-4 w-4" />Undo last edit
           </Button>
         </div>
-        <p role="status" className="text-sm">{message || (guessing && 'Guessing a name and category. The first time downloads a model…')}</p>
+
+        <p role="status" className="text-sm">{message || (guessing && 'Guessing the category. The first time downloads a model…')}</p>
+
         <div className="grid gap-2">
           <Label htmlFor="name">Name</Label>
-          <Input id="name" value={name} onChange={e => { edited.current = true; setName(e.target.value); }} />
+          <Input id="name" value={name} onChange={e => setName(e.target.value)} />
         </div>
         <div className="grid gap-2">
           <Label htmlFor="cat">Category</Label>
@@ -93,6 +123,7 @@ export default function AddItem() {
             </SelectContent>
           </Select>
         </div>
+
         <Button disabled={!image || busy} onClick={save}>Save to closet</Button>
       </CardContent>
     </Card>
