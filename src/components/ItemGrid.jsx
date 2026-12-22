@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { useCloset } from '@/state/ClosetContext.jsx';
 import { Button } from '@/components/ui/button.jsx';
 import { wear } from './layout.js';
+import EditItem from './EditItem.jsx';
 
 export default function ItemGrid({ category }) {
   const { present, set } = useCloset();
@@ -19,6 +20,7 @@ export default function ItemGrid({ category }) {
           <button className="rounded-md bg-stage p-1 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => set(d => ({ ...d, outfit: wear(d.outfit, category, i.id) }))}>
             <img src={i.image} alt="" className="h-24 w-full object-contain" />{i.name}
           </button>
+          <EditItem item={i} />
           <Button size="sm" variant="ghost" onClick={() => remove(i.id)} aria-label={`Delete ${i.name}`}><Trash2 className="h-4 w-4" /></Button>
         </div>
       ))}

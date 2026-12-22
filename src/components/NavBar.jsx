@@ -27,11 +27,11 @@ export default function NavBar() {
         <Button variant="outline" onClick={redo} disabled={!canRedo} aria-label="Redo"><Redo2 className="h-4 w-4" /> </Button>
         <Popover>
           <PopoverTrigger asChild><Button variant="outline" aria-label="Theme"><Palette className="h-4 w-4" /><Label>Theme</Label></Button></PopoverTrigger>
-          <PopoverContent><ThemePanel /></PopoverContent>
+          <PopoverContent align="end"><ThemePanel /></PopoverContent>
         </Popover>
         <Popover>
           <PopoverTrigger asChild><Button variant="outline" aria-label="Backup"><Download className="h-4 w-4" /><Label>Backup</Label></Button></PopoverTrigger>
-          <PopoverContent><BackupMenu /></PopoverContent>
+          <PopoverContent align="end"><BackupMenu /></PopoverContent>
         </Popover>
       </div>
     </header>

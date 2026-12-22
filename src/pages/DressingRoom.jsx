@@ -16,7 +16,7 @@ export default function DressingRoom() {
   const onFit = (id, fit, tag) => set(d => ({ ...d, items: d.items.map(i => i.id === id ? { ...i, fit } : i) }), tag);
   const setModel = model => set(d => ({ ...d, model }));
   return (
-    <div className="grid min-h-full gap-4 p-4 lg:grid-cols-[auto_minmax(0,28rem)] lg:justify-center">
+    <div className="grid min-h-full gap-4 p-4 lg:grid-cols-[auto_minmax(0,1fr)]">
       <OutfitCanvas className="mx-auto w-full max-w-sm lg:h-[calc(100vh-6.5rem)] lg:w-auto lg:max-w-none" selected={selected} onSelect={setSelected} onFit={onFit} />
       <Card className="h-fit">
         <CardHeader><CardTitle>Dressing room</CardTitle></CardHeader>
