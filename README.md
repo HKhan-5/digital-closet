@@ -9,6 +9,7 @@ Background removal uses @imgly/background-removal (AGPL); it downloads its model
 UI components in `src/components/ui` are written in the shadcn/ui style.
 
 ## File Structure
+```
 digital-closet/
   index.html                  Page shell, tab title, heading font
   package.json                Libraries and npm commands
@@ -59,6 +60,6 @@ digital-closet/
       layout.js               Categories, stacking order, starting positions
       ui/                     shadcn components: button, card, input, label,
                               select, slider, popover
-
+```
 
 DISCLAIMER: This was made using Claude ai
