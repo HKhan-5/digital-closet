@@ -21,7 +21,7 @@ export default function DressingRoom() {
       <Card className="h-fit">
         <CardHeader><CardTitle>Dressing room</CardTitle></CardHeader>
         <CardContent className="grid gap-5">
-          <FitControls id={selected} onFit={onFit} />
+          <FitControls selected={selected} onFit={onFit} />
           <Button onClick={() => downloadFit(present)}><ImageDown className="h-4 w-4" />Download photo</Button>
           <div className="grid gap-2">
             <Label htmlFor="model"><Camera className="mr-1 inline h-4 w-4" />Use a full-length photo of you</Label>
