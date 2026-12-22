@@ -22,7 +22,7 @@ export default function OutfitCanvas({ className, selected, onSelect, onFit }) {
         if (!item) return null;
         const f = fitOf(item);
         return (
-          <img key={item.id} src={item.image} alt={item.name} draggable="false"
+          <img key={item.id} src={item.image} alt={item.name} draggable="false" data-keep
             className={cn('absolute cursor-grab touch-none select-none', selected === item.id && 'outline-dashed outline-2 outline-primary')}
             style={{ left: `${f.x / STAGE.w * 100}%`, top: `${f.y / STAGE.h * 100}%`,
               width: `${STAGE.item * f.scale / STAGE.w * 100}%`, transform: `translate(-50%,-50%) rotate(${f.rotation}deg)` }}
