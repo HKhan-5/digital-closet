@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colours the theme panel changes at runtime (see src/themes.js). */
+:root {
+  --foreground: #111; --card: rgba(255,255,255,.92); --card-foreground: #111;
+  --popover: var(--card); --popover-foreground: var(--card-foreground);
+  --primary: #2b2be0; --primary-foreground: #fff;
+  --secondary: #e4e4ea; --secondary-foreground: #111;
+  --destructive: #c0262d; --border: #c9c9d1; --input: #c9c9d1; --ring: #2b2be0; --stage: #e9e4fb;
+}
+@layer base { * { @apply border-border; } body { @apply text-foreground; margin: 0; } }
